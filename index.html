@@ -113,7 +113,23 @@
       <div id="dropsList"></div>
       <a class="shop-banner" id="mainShopBtn" href="https://tiktok.com" target="_blank" rel="noopener">🎬 Follow on TikTok for Etsy Launch →</a>
       <p style="font-size:11px; color:#777; margin-top:8px;">100% hand-painted soft gel press-ons • Prep kit &amp; sizing guide included</p>
+    </div> 
+       <div id="editView" style="text-align:left;">
+      <strong style="font-size:14px; color:#c2255c;">🎡 Edit Wheel Slices</strong>
+      <div id="editWheelList" style="margin:8px 0 14px;"></div>
+
+      <strong style="font-size:14px; color:#c2255c;">🛍️ Add New Shop Drop</strong>
+      <input class="edit-input" type="text" id="dropTitle" placeholder="Set Name (e.g. 3D Cherry Set)">
+      <input class="edit-input" type="text" id="dropDetails" placeholder="Shape &amp; Gel (e.g. Medium Almond • Soft gel)">
+      <input class="edit-input" type="text" id="dropPrice" placeholder="Price (e.g. $45)">
+      <button class="spin-btn" style="font-size:14px; padding:11px; margin-top:4px; margin-bottom:14px;" onclick="addShopDrop()">+ Add to Shop Drops</button>
+
+      <strong style="font-size:14px; color:#c2255c;">🗑️ Current Shop Drops</strong>
+      <div id="editDropsList" style="margin:8px 0 14px;"></div>
+
+      <button class="lock-btn" style="width:100%; background:#666;" onclick="resetDefaults()">↺ Reset Everything to Original</button>
     </div>
+ 
   </div>
 
 
