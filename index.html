@@ -82,8 +82,8 @@
         <div class="ticket-row"><span>Etsy Tier:</span><span id="resPrice">-</span></div>
         <button class="copy-btn" id="copyBtn" onclick="copyWinner()">📋 Copy Winner Shoutout</button>
         <div class="ref-buttons">
-          <a id="traceLink" class="ref-btn btn-trace" href="#" target="_blank">🖼️ Raw Shape Refs</a>
-          <a id="videoLink" class="ref-btn btn-video" href="#" target="_blank">🎬 Technique Videos</a>
+          <a id="traceLink" class="ref-btn btn-trace" href="#" target="_blank" rel="noopener">🖼️ Raw Shape Refs</a>
+          <a id="videoLink" class="ref-btn btn-video" href="#" target="_blank" rel="noopener">🎬 Technique Videos</a>
         </div>
         <div class="ticket-footer">100% Original Handmade Set • Etsy Launching Soon 🛍️</div>
       </div>
@@ -110,15 +110,15 @@
         <div class="perk-result" id="perkResult"></div>
       </div>
       <div id="dropsList"></div>
-      <a class="shop-banner" id="mainShopBtn" href="https://tiktok.com" target="_blank">🎬 Follow on TikTok for Etsy Launch →</a>
+      <a class="shop-banner" id="mainShopBtn" href="https://tiktok.com" target="_blank" rel="noopener">🎬 Follow on TikTok for Etsy Launch →</a>
       <p style="font-size:11px; color:#777; margin-top:8px;">100% hand-painted soft gel press-ons • Prep kit &amp; sizing guide included</p>
     </div>
   </div>
-
   <script>
     const SHOP_LINK = "https://tiktok.com";
     let options = [
-      { label: "3D Bows & Pearls", motifQuery: "ribbon bow line drawing silhouette", color: "#ffdeeb", price: "$38 (Mid-Tier)" },      { label: "Vintage Cartoon", motifQuery: "1930s public domain cartoon character line art", color: "#d0ebff", price: "$55+ (Advanced)" },
+      { label: "3D Bows & Pearls", motifQuery: "ribbon bow line drawing silhouette", color: "#ffdeeb", price: "$38 (Mid-Tier)" },
+      { label: "Vintage Cartoon", motifQuery: "1930s public domain cartoon character line art", color: "#d0ebff", price: "$55+ (Advanced)" },
       { label: "Aura + Chrome", motifQuery: "y2k sparkle star vector outline", color: "#f3d9fa", price: "$38 (Mid-Tier)" },
       { label: "Botanical Florals", motifQuery: "minimalist flower botanical line drawing", color: "#fff3bf", price: "$25 (Simple)" },
       { label: "3D Sculpted Fruit", motifQuery: "strawberry cherry fruit outline drawing", color: "#d3f9d8", price: "$55+ (Advanced)" },
@@ -158,7 +158,7 @@
 
     function sendWinnerNotification(winner, shape, twist) {
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("🎉 Wheel Winner: " + winner, { body: `Next set: ${shape} with ${twist}!` });
+        new Notification("🎉 Wheel Winner: " + winner, { body: "Next set: " + shape + " with " + twist + "!" });
       }
     }
 
@@ -181,11 +181,12 @@
     }
 
     function renderShopDrops() {
-      document.getElementById("dropsList").innerHTML = shopDrops.map(item => `
-        <div class="drop-card">
-          <div class="drop-info"><h3>${item.title} (${item.price})</h3><p>${item.details}</p><span class="drop-tag">${item.status}</span></div>
-          <a class="etsy-link" href="${SHOP_LINK}" target="_blank">Follow Drop</a>
-        </div>`).join("");
+      document.getElementById("dropsList").innerHTML = shopDrops.map(item =>
+        '<div class="drop-card">' +
+          '<div class="drop-info"><h3>' + item.title + ' (' + item.price + ')</h3><p>' + item.details + '</p><span class="drop-tag">' + item.status + '</span></div>' +
+          '<a class="etsy-link" href="' + SHOP_LINK + '" target="_blank" rel="noopener">Follow Drop</a>' +
+        '</div>'
+      ).join("");
     }
 
     function spinPerk() {
@@ -237,7 +238,7 @@
       }
       scheduleTick();
       currentRotation += Math.floor(Math.random() * 360) + 2160;
-      canvas.style.transform = `rotate(${currentRotation}deg)`;
+      canvas.style.transform = "rotate(" + currentRotation + "deg)";
       setTimeout(() => {
         const degrees = currentRotation % 360, sliceDeg = 360 / options.length;
         const chosen = options[Math.floor(((360 - degrees + 270) % 360) / sliceDeg)];
@@ -248,12 +249,20 @@
         document.getElementById("resShape").innerText = chosenShape;
         document.getElementById("resTwist").innerText = chosenTwist;
         document.getElementById("resPrice").innerText = chosen.price;
-        lastWinnerText = `🎉 Wheel Winner: ${chosen.label} (${chosenShape} + ${chosenTwist})! Making this set next 💅✨`;
+        lastWinnerText = "🎉 Wheel Winner: " + chosen.label + " (" + chosenShape + " + " + chosenTwist + ")! Making this set next 💅✨";
         const banner = document.getElementById("winnerBanner");
-        banner.innerText = `🎉 Winner: ${chosen.label}!`; banner.style.display = "block";
+        banner.innerText = "🎉 Winner: " + chosen.label + "!"; banner.style.display = "block";
         sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
-        document.getElementById("traceLink").href = `https://google.com{encodeURIComponent(chosen.motifQuery)}`;
-        document.getElementById("videoLink").href = `https://youtube.com{encodeURIComponent("how to do " + chosenTwist + " nail art technique")}`;
+
+        const traceUrl = new URL("https://google.com");
+        traceUrl.searchParams.set("tbm", "isch");
+        traceUrl.searchParams.set("q", chosen.motifQuery);
+        document.getElementById("traceLink").href = traceUrl.toString();
+
+        const videoUrl = new URL("https://youtube.com");
+        videoUrl.searchParams.set("search_query", "how to do " + chosenTwist + " nail art technique");
+        document.getElementById("videoLink").href = videoUrl.toString();
+
         document.getElementById("ticket").style.display = "block";
         launchConfetti(); isSpinning = false;
       }, 4200);
@@ -269,7 +278,7 @@
 
     function resizeTrace() {
       if (isLocked) return;
-      document.getElementById("traceImg").style.transform = `scale(${document.getElementById("zoomSlider").value / 100})`;
+      document.getElementById("traceImg").style.transform = "scale(" + (document.getElementById("zoomSlider").value / 100) + ")";
     }
 
     function toggleLock() {
@@ -301,4 +310,3 @@
   </script>
 </body>
 </html>
-
