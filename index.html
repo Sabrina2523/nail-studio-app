@@ -262,6 +262,255 @@
 
     drawWheel();
     renderShopDrops();
+  <script>
+    const SHOP_LINK = "https://tiktok.com";
+    const defaultOptions = [
+      { label: "3D Bows & Pearls", motifQuery: "ribbon bow line drawing silhouette", color: "#ffdeeb", price: "$38 (Mid-Tier)" },
+      { label: "Vintage Cartoon", motifQuery: "1930s public domain cartoon character line art", color: "#d0ebff", price: "$55+ (Advanced)" },
+      { label: "Aura + Chrome", motifQuery: "y2k sparkle star vector outline", color: "#f3d9fa", price: "$38 (Mid-Tier)" },
+      { label: "Botanical Florals", motifQuery: "minimalist flower botanical line drawing", color: "#fff3bf", price: "$25 (Simple)" },
+      { label: "3D Sculpted Fruit", motifQuery: "strawberry cherry fruit outline drawing", color: "#d3f9d8", price: "$55+ (Advanced)" },
+      { label: "Coquette Lace", motifQuery: "vintage lace heart border line art", color: "#ffe8cc", price: "$38 (Mid-Tier)" }
+    ];
+    const defaultDrops = [
+      { title: "Coquette 3D Bow & Pearl Set", details: "Short Almond • Hand-sculpted 3D soft gel", price: "$38", status: "Dropping Soon on Etsy" },
+      { title: "Strawberry Milk 3D Fruit Set", details: "Medium Coffin • Original hand-painted gel", price: "$55", status: "Launch Collection" },
+      { title: "Y2K Chrome Star French Tips", details: "Short Square • Reusable soft gel tips", price: "$25", status: "Launch Collection" }
+    ];
+    const buyerPerks = [
+      "🎉 Code SPIN10 — Save for 10% OFF on launch day!",
+      "✨ Code EXTRACHARM — Free 3D charm accent on your first order!",
+      "💅 Code VIPDROP — 15% OFF Tier 3 (3D/Cartoon) sets!"
+    ];
+    const shapes = ["Short Almond", "Medium Coffin", "Long Stiletto", "Short Square", "Medium Almond"];
+    const twists = ["Chrome Powder", "3D Clear Gel Drops", "Blooming Gel", "Matte + Glossy Mix", "Micro Pearl Border"];
+    const palette = ["#ffdeeb", "#d0ebff", "#f3d9fa", "#fff3bf", "#d3f9d8", "#ffe8cc"];
+
+    let options = JSON.parse(localStorage.getItem("nailWheelOptions")) || JSON.parse(JSON.stringify(defaultOptions));
+    let shopDrops = JSON.parse(localStorage.getItem("nailShopDrops")) || JSON.parse(JSON.stringify(defaultDrops));
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let currentRotation = 0, isSpinning = false, dropCount = 1, isLocked = false, lastWinnerText = "";
+
+    document.getElementById("mainShopBtn").href = SHOP_LINK;
+
+    function saveData() {
+      localStorage.setItem("nailWheelOptions", JSON.stringify(options));
+      localStorage.setItem("nailShopDrops", JSON.stringify(shopDrops));
+      drawWheel();
+      renderShopDrops();
+      renderEditors();
+    }
+
+    function enableNotifications() {
+      if (!("Notification" in window)) { alert("Use the green on-screen winner banner!"); return; }
+      Notification.requestPermission().then(p => {
+        const btn = document.getElementById("notifyBtn");
+        if (p === "granted") {
+          btn.classList.add("enabled");
+          btn.innerText = "🔔 Winner Alerts Active";
+          new Notification("Nail Studio Alerts Ready! 💅", { body: "You will get an alert whenever a winner lands." });
+        } else { btn.innerText = "🔕 Alerts Blocked"; }
+      });
+    }
+
+    function sendWinnerNotification(winner, shape, twist) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🎉 Wheel Winner: " + winner, { body: "Next set: " + shape + " with " + twist + "!" });
+      }
+    }
+
+    function copyWinner() {
+      if (!lastWinnerText) return;
+      navigator.clipboard.writeText(lastWinnerText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.innerText = "✅ Copied to Clipboard!";
+        setTimeout(() => { btn.innerText = "📋 Copy Winner Shoutout"; }, 2000);
+      });
+    }
+
+    function switchTab(tab) {
+      document.getElementById("spinView").style.display = tab === "spin" ? "block" : "none";
+      document.getElementById("lightboxView").style.display = tab === "trace" ? "block" : "none";
+      document.getElementById("shopView").style.display = tab === "shop" ? "block" : "none";
+      document.getElementById("editView").style.display = tab === "edit" ? "block" : "none";
+      document.getElementById("tabSpin").classList.toggle("active", tab === "spin");
+      document.getElementById("tabTrace").classList.toggle("active", tab === "trace");
+      document.getElementById("tabShop").classList.toggle("active", tab === "shop");
+      document.getElementById("tabEdit").classList.toggle("active", tab === "edit");
+      if (tab === "edit") renderEditors();
+    }
+
+
+        function renderShopDrops() {
+      document.getElementById("dropsList").innerHTML = shopDrops.map(item =>
+        '<div class="drop-card">' +
+          '<div class="drop-info"><h3>' + item.title + ' (' + item.price + ')</h3><p>' + item.details + '</p><span class="drop-tag">' + item.status + '</span></div>' +
+          '<a class="etsy-link" href="' + SHOP_LINK + '" target="_blank" rel="noopener">Follow Drop</a>' +
+        '</div>'
+      ).join("");
+    }
+
+    function renderEditors() {
+      document.getElementById("editWheelList").innerHTML = options.map((opt, i) =>
+        '<div class="edit-row"><span>' + opt.label + '</span><button class="del-btn" onclick="removeWheelOption(' + i + ')">✕</button></div>'
+      ).join("");
+      document.getElementById("editDropsList").innerHTML = shopDrops.map((item, i) =>
+        '<div class="edit-row"><span>' + item.title + ' (' + item.price + ')</span><button class="del-btn" onclick="removeShopDrop(' + i + ')">✕</button></div>'
+      ).join("");
+    }
+
+    function removeWheelOption(index) {
+      if (options.length <= 2) { alert("Keep at least 2 slices on the wheel!"); return; }
+      options.splice(index, 1); saveData();
+    }
+
+    function addShopDrop() {
+      const title = document.getElementById("dropTitle").value.trim();
+      const details = document.getElementById("dropDetails").value.trim() || "Handmade soft gel press-ons";
+      const price = document.getElementById("dropPrice").value.trim() || "$38";
+      if (!title) return;
+      shopDrops.unshift({ title: title, details: details, price: price, status: "New Drop" });
+      document.getElementById("dropTitle").value = "";
+      document.getElementById("dropDetails").value = "";
+      document.getElementById("dropPrice").value = "";
+      saveData();
+      alert("Added to Shop Drops! 🛍️");
+    }
+
+    function removeShopDrop(index) { shopDrops.splice(index, 1); saveData(); }
+
+    function resetDefaults() {
+      if (!confirm("Reset wheel and shop drops back to original?")) return;
+      localStorage.removeItem("nailWheelOptions");
+      localStorage.removeItem("nailShopDrops");
+      options = JSON.parse(JSON.stringify(defaultOptions));
+      shopDrops = JSON.parse(JSON.stringify(defaultDrops));
+      saveData();
+    }
+
+    function spinPerk() {
+      document.getElementById("perkResult").innerText = buyerPerks[Math.floor(Math.random() * buyerPerks.length)];
+      launchConfetti();
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTick() {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function drawWheel() {
+      const arc = (2 * Math.PI) / options.length;
+      ctx.clearRect(0, 0, 400, 400);
+      options.forEach((opt, i) => {
+        const angle = i * arc;
+        ctx.beginPath(); ctx.fillStyle = opt.color; ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 200, angle, angle + arc); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.translate(200, 200); ctx.rotate(angle + arc / 2);
+        ctx.fillStyle = "#333"; ctx.font = "bold 15px sans-serif";
+        ctx.fillText(opt.label.length > 18 ? opt.label.slice(0, 17) + "…" : opt.label, 55, 5);
+        ctx.restore();
+      });
+    }
+
+    function addOption() {
+      const input = document.getElementById("newSlice"), val = input.value.trim();
+      if (!val) return;
+      options.push({ label: val, motifQuery: val + " simple outline line drawing", color: palette[options.length % palette.length], price: "$38–$55 (Custom)" });
+      input.value = ""; saveData();
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById("ticket").style.display = "none";
+      document.getElementById("winnerBanner").style.display = "none";
+      let tickDelay = 40, elapsed = 0;
+      function scheduleTick() {
+        if (elapsed < 3900) { playTick(); elapsed += tickDelay; tickDelay = Math.min(350, tickDelay * 1.07); setTimeout(scheduleTick, tickDelay); }
+      }
+      scheduleTick();
+      currentRotation += Math.floor(Math.random() * 360) + 2160;
+      canvas.style.transform = "rotate(" + currentRotation + "deg)";
+      setTimeout(() => {
+        const degrees = currentRotation % 360, sliceDeg = 360 / options.length;
+        const chosen = options[Math.floor(((360 - degrees + 270) % 360) / sliceDeg)];
+        const chosenShape = shapes[Math.floor(Math.random() * shapes.length)];
+        const chosenTwist = twists[Math.floor(Math.random() * twists.length)];
+        document.getElementById("ticketNum").innerText = "#" + String(dropCount++).padStart(3, "0");
+        document.getElementById("resTheme").innerText = chosen.label;
+        document.getElementById("resShape").innerText = chosenShape;
+        document.getElementById("resTwist").innerText = chosenTwist;
+        document.getElementById("resPrice").innerText = chosen.price;
+        lastWinnerText = "🎉 Wheel Winner: " + chosen.label + " (" + chosenShape + " + " + chosenTwist + ")! Making this set next 💅✨";
+        const banner = document.getElementById("winnerBanner");
+        banner.innerText = "🎉 Winner: " + chosen.label + "!"; banner.style.display = "block";
+        sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
+
+        const traceUrl = new URL("https://google.com");
+        traceUrl.pathname = "/search";
+        traceUrl.searchParams.set("tbm", "isch");
+        traceUrl.searchParams.set("q", chosen.motifQuery);
+        document.getElementById("traceLink").href = traceUrl.toString();
+
+        const videoUrl = new URL("https://youtube.com");
+        videoUrl.pathname = "/results";
+        videoUrl.searchParams.set("search_query", "how to do " + chosenTwist + " nail art technique");
+        document.getElementById("videoLink").href = videoUrl.toString();
+
+        document.getElementById("ticket").style.display = "block";
+        launchConfetti(); isSpinning = false;
+      }, 4200);
+    }
+
+    function loadTraceImg(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("traceImg");
+      img.src = URL.createObjectURL(file); img.style.display = "block";
+      document.getElementById("placeholderText").style.display = "none";
+    }
+
+    function resizeTrace() {
+      if (isLocked) return;
+      document.getElementById("traceImg").style.transform = "scale(" + (document.getElementById("zoomSlider").value / 100) + ")";
+    }
+
+    function toggleLock() {
+      isLocked = !isLocked;
+      const btn = document.getElementById("lockBtn");
+      document.getElementById("zoomSlider").disabled = isLocked;
+      btn.classList.toggle("locked", isLocked);
+      btn.innerText = isLocked ? "🔒 Screen Locked (Tap to Unlock)" : "🔓 Lock Controls for Tracing";
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById("confetti"), cCtx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 100, r: 5 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)], vy: 3 + Math.random() * 4, vx: -2 + Math.random() * 4
+      }));
+      let frames = 0;
+      function animate() {
+        cCtx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => { p.x += p.vx; p.y += p.vy; cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.r, p.r); });
+        if (++frames < 95) requestAnimationFrame(animate); else cCtx.clearRect(0, 0, c.width, c.height);
+      }
+      animate();
+    }
+
+    drawWheel();
+    renderShopDrops();
   </script>
 </body>
 </html>
+
