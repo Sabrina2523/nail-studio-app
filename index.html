@@ -304,8 +304,9 @@
         document.getElementById("resTwist").innerText = chosenTwist;
         document.getElementById("resPrice").innerText = chosen.price;
         lastWinnerText = "🎉 Wheel Winner: " + chosen.label + " (" + chosenShape + " + " + chosenTwist + ")! Making this set next 💅✨";
-        const banner = document.getElementById("winnerBanner");
-        banner.innerText = "🎉 Winner: " + chosen.label + "!"; banner.style.display = "block";
+               const banner = document.getElementById("winnerBanner");
+        banner.innerText = "🎉 Winner: " + chosen.label + "!";
+        banner.style.display = "block";
         sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
 
         const traceUrl = new URL("https://google.com");
@@ -320,7 +321,8 @@
         document.getElementById("videoLink").href = videoUrl.toString();
 
         document.getElementById("ticket").style.display = "block";
-        launchConfetti(); isSpinning = false;
+        launchConfetti();
+        isSpinning = false;
       }, 4200);
     }
 
@@ -328,7 +330,8 @@
       const file = event.target.files[0];
       if (!file) return;
       const img = document.getElementById("traceImg");
-      img.src = URL.createObjectURL(file); img.style.display = "block";
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
       document.getElementById("placeholderText").style.display = "none";
     }
 
@@ -347,7 +350,8 @@
 
     function launchConfetti() {
       const c = document.getElementById("confetti"), cCtx = c.getContext("2d");
-      c.width = window.innerWidth; c.height = window.innerHeight;
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
       const pieces = Array.from({ length: 65 }, () => ({
         x: Math.random() * c.width, y: -20 - Math.random() * 100, r: 5 + Math.random() * 6,
         color: palette[Math.floor(Math.random() * palette.length)], vy: 3 + Math.random() * 4, vx: -2 + Math.random() * 4
@@ -363,7 +367,7 @@
 
     drawWheel();
     renderShopDrops();
+    renderEditors();
   </script>
 </body>
 </html>
-
