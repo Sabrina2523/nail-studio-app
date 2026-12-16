@@ -6,334 +6,299 @@
   <title>Press-On Nail Studio &amp; Drops</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(180deg, #fff0f6 0%, #ffe3ec 100%);
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 16px;
-      color: #333;
-    }
-    .studio-card {
-      width: 100%;
-      max-width: 400px;
-      background: white;
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 12px 30px rgba(214, 51, 132, 0.15);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .badge {
-      background: #ffdeeb;
-      color: #d63384;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 5px 12px;
-      border-radius: 20px;
-      display: inline-block;
-      text-transform: uppercase;
-    }
+    body { font-family: sans-serif; background: linear-gradient(180deg, #fff0f6, #ffe3ec); display: flex; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; color: #333; }
+    .studio-card { width: 100%; max-width: 400px; background: white; border-radius: 28px; padding: 20px; box-shadow: 0 12px 30px rgba(214, 51, 132, 0.15); text-align: center; }
+    .badge { background: #ffdeeb; color: #d63384; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 20px; display: inline-block; text-transform: uppercase; }
     h1 { color: #c2255c; font-size: 23px; margin: 8px 0 10px; }
-    .notify-btn {
-      background: #fff9db;
-      border: 1.5px solid #fcc419;
-      color: #e67700;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 6px 12px;
-      border-radius: 14px;
-      cursor: pointer;
-      margin-bottom: 12px;
-    }
+    .notify-btn { background: #fff9db; border: 1.5px solid #fcc419; color: #e67700; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 14px; cursor: pointer; margin-bottom: 12px; }
     .notify-btn.enabled { background: #e6fcf5; border-color: #20c997; color: #0ca678; }
-    .tabs {
-      display: flex;
-      gap: 4px;
-      background: #fff0f6;
-      padding: 5px;
-      border-radius: 16px;
-      margin-bottom: 14px;
-    }
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 8px 4px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 12px;
-      color: #c2255c;
-      cursor: pointer;
-    }
+    .tabs { display: flex; gap: 4px; background: #fff0f6; padding: 5px; border-radius: 16px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; border: none; background: transparent; padding: 8px 4px; border-radius: 12px; font-weight: 800; font-size: 12px; color: #c2255c; cursor: pointer; }
     .tab-btn.active { background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
     .add-box { display: flex; gap: 6px; margin-bottom: 14px; }
-    .add-box input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 2px solid #fcc2d7;
-      border-radius: 14px;
-      font-size: 14px;
-      outline: none;
-    }
-    .add-box button {
-      background: #f06595;
-      color: white;
-      border: none;
-      border-radius: 14px;
-      padding: 0 14px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    .add-box input { flex: 1; padding: 10px 12px; border: 2px solid #fcc2d7; border-radius: 14px; font-size: 14px; outline: none; }
+    .add-box button { background: #f06595; color: white; border: none; border-radius: 14px; padding: 0 14px; font-weight: bold; cursor: pointer; }
     .wheel-wrap { position: relative; width: 265px; height: 265px; margin: 10px auto 18px; }
-    .pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0; height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 24px solid #c2255c;
-      z-index: 10;
-    }
-    canvas#wheel {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      border: 6px solid #fff0f6;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
-      transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.18, 1);
-    }
-    .spin-btn {
-      width: 100%;
-      background: linear-gradient(90deg, #f06595, #d63384);
-      color: white;
-      border: none;
-      padding: 15px;
-      font-size: 18px;
-      font-weight: 800;
-      border-radius: 18px;
-      cursor: pointer;
-      box-shadow: 0 6px 15px rgba(214, 51, 132, 0.35);
-    }
-    .winner-banner {
-      display: none;
-      margin-top: 14px;
-      background: #2b8a3e;
-      color: white;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .ticket {
-      display: none;
-      margin-top: 12px;
-      background: #fff9db;
-      border: 2px dashed #fcc419;
-      border-radius: 16px;
-      padding: 14px;
-      text-align: left;
-    }
-    .ticket-header {
-      display: flex;
-      justify-content: space-between;
-      font-weight: 800;
-      font-size: 13px;
-      color: #e67700;
-      border-bottom: 1px dashed #fcc419;
-      padding-bottom: 6px;
-      margin-bottom: 8px;
-    }
+    .pointer { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 24px solid #c2255c; z-index: 10; }
+    canvas#wheel { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #fff0f6; box-shadow: 0 6px 18px rgba(0,0,0,0.12); transition: transform 4.2s cubic-bezier(0.15, 0.85, 0.18, 1); }
+    .spin-btn { width: 100%; background: linear-gradient(90deg, #f06595, #d63384); color: white; border: none; padding: 15px; font-size: 18px; font-weight: 800; border-radius: 18px; cursor: pointer; box-shadow: 0 6px 15px rgba(214, 51, 132, 0.35); }
+    .winner-banner { display: none; margin-top: 14px; background: #2b8a3e; color: white; padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 800; }
+    .ticket { display: none; margin-top: 12px; background: #fff9db; border: 2px dashed #fcc419; border-radius: 16px; padding: 14px; text-align: left; }
+    .ticket-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; color: #e67700; border-bottom: 1px dashed #fcc419; padding-bottom: 6px; margin-bottom: 8px; }
     .ticket-row { font-size: 14px; margin: 5px 0; display: flex; justify-content: space-between; }
     .ticket-row span:last-child { font-weight: 700; color: #222; }
-    .copy-btn {
-      width: 100%;
-      margin-top: 10px;
-      background: #333;
-      color: white;
-      border: none;
-      padding: 9px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .copy-btn { width: 100%; margin-top: 10px; background: #333; color: white; border: none; padding: 9px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
     .ref-buttons { display: flex; gap: 8px; margin-top: 8px; }
-    .ref-btn {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      padding: 9px 8px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 800;
-      color: white;
-    }
+    .ref-btn { flex: 1; text-align: center; text-decoration: none; padding: 9px 8px; border-radius: 10px; font-size: 12px; font-weight: 800; color: white; }
     .btn-trace { background: #ae3ec9; }
     .btn-video { background: #e03131; }
-    .ticket-footer {
-      margin-top: 10px;
-      padding-top: 6px;
-      border-top: 1px dashed #fcc419;
-      font-size: 12px;
-      text-align: center;
-      color: #666;
-      font-weight: 600;
-    }
+    .ticket-footer { margin-top: 10px; padding-top: 6px; border-top: 1px dashed #fcc419; font-size: 12px; text-align: center; color: #666; font-weight: 600; }
     #lightboxView, #shopView { display: none; }
-    .trace-pad {
-      width: 100%;
-      height: 280px;
-      background: #ffffff;
-      border: 3px dashed #fcc2d7;
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      margin: 12px 0;
-    }
+    .trace-pad { width: 100%; height: 280px; background: #fff; border: 3px dashed #fcc2d7; border-radius: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 12px 0; }
     .trace-pad img { max-width: 90%; max-height: 90%; pointer-events: none; }
     .controls { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 700; }
-    .lock-btn {
-      background: #333;
-      color: white;
-      border: none;
-      padding: 10px;
-      border-radius: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .lock-btn { background: #333; color: white; border: none; padding: 10px; border-radius: 12px; font-weight: 800; cursor: pointer; }
     .lock-btn.locked { background: #2b8a3e; }
-    .perk-box {
-      background: #fff0f6;
-      border: 2px solid #fcc2d7;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .perk-btn {
-      background: #d63384;
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+    .perk-box { background: #fff0f6; border: 2px solid #fcc2d7; border-radius: 16px; padding: 12px; margin-bottom: 14px; }
+    .perk-btn { background: #d63384; color: white; border: none; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; margin-top: 6px; }
     .perk-result { margin-top: 8px; font-size: 13px; font-weight: 800; color: #2b8a3e; }
-    .drop-card {
-      background: #f8f9fa;
-      border: 1px solid #eee;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-      text-align: left;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .drop-card { background: #f8f9fa; border: 1px solid #eee; border-radius: 16px; padding: 12px; margin-bottom: 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .drop-info h3 { margin: 0 0 4px; font-size: 15px; color: #222; }
     .drop-info p { margin: 0; font-size: 12px; color: #666; }
-    .drop-tag {
-      display: inline-block;
-      background: #fff3bf;
-      color: #e67700;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 8px;
-      margin-top: 4px;
-    }
-    .etsy-link {
-      background: #d63384;
-      color: white;
-      text-decoration: none;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .shop-banner {
-      display: block;
-      width: 100%;
-      background: #222;
-      color: white;
-      text-decoration: none;
-      padding: 13px;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 14px;
-      margin-top: 12px;
-    }
+    .drop-tag { display: inline-block; background: #fff3bf; color: #e67700; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 8px; margin-top: 4px; }
+    .etsy-link { background: #d63384; color: white; text-decoration: none; padding: 9px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .shop-banner { display: block; width: 100%; background: #222; color: white; text-decoration: none; padding: 13px; border-radius: 16px; font-weight: 800; font-size: 14px; margin-top: 12px; }
     canvas#confetti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 99; }
   </style>
 </head>
 <body>
   <canvas id="confetti"></canvas>
-
   <div class="studio-card">
     <div class="badge">✨ Handmade Soft-Gel Press-Ons ✨</div>
     <h1>Nail Studio &amp; Drops</h1>
-
     <button class="notify-btn" id="notifyBtn" onclick="enableNotifications()">🔔 Enable Winner Alerts</button>
-
     <div class="tabs">
       <button class="tab-btn active" id="tabSpin" onclick="switchTab('spin')">🎡 Wheel</button>
       <button class="tab-btn" id="tabTrace" onclick="switchTab('trace')">✏️ Trace Pad</button>
       <button class="tab-btn" id="tabShop" onclick="switchTab('shop')">🛍️ Shop Drops</button>
     </div>
 
-    <!-- TAB 1: SPIN WHEEL -->
     <div id="spinView">
       <div class="add-box">
         <input type="text" id="newSlice" placeholder="Add viewer idea (e.g. @amy 3D bow)">
         <button onclick="addOption()">+ Add</button>
       </div>
-
       <div class="wheel-wrap">
         <div class="pointer"></div>
         <canvas id="wheel" width="400" height="400"></canvas>
       </div>
-
       <button class="spin-btn" onclick="spinWheel()">💅 SPIN FOR NEXT SET</button>
-
       <div class="winner-banner" id="winnerBanner">🎉 Winner Locked In!</div>
-
       <div class="ticket" id="ticket">
-        <div class="ticket-header">
-          <span>🧾 STUDIO DROP TICKET</span>
-          <span id="ticketNum">#001</span>
-        </div>
+        <div class="ticket-header"><span>🧾 STUDIO DROP TICKET</span><span id="ticketNum">#001</span></div>
         <div class="ticket-row"><span>Winner / Theme:</span><span id="resTheme">-</span></div>
         <div class="ticket-row"><span>Tip Shape:</span><span id="resShape">-</span></div>
         <div class="ticket-row"><span>Technique:</span><span id="resTwist">-</span></div>
         <div class="ticket-row"><span>Etsy Tier:</span><span id="resPrice">-</span></div>
-
         <button class="copy-btn" id="copyBtn" onclick="copyWinner()">📋 Copy Winner Shoutout</button>
-
         <div class="ref-buttons">
           <a id="traceLink" class="ref-btn btn-trace" href="#" target="_blank">🖼️ Raw Shape Refs</a>
           <a id="videoLink" class="ref-btn btn-video" href="#" target="_blank">🎬 Technique Videos</a>
         </div>
-
-        <div class="ticket-footer">100% Original Handmade Set • Etsy Shop Launching Soon 🛍️</div>
+        <div class="ticket-footer">100% Original Handmade Set • Etsy Launching Soon 🛍️</div>
       </div>
     </div>
 
-    <!-- TAB 2: TRACING PAD -->
     <div id="lightboxView">
-      <p style="font-size:13px; color:#666; margin:4px 0 10px;">
-        Upload a simple raw outline, shrink to nail-tip size, lock screen, and trace onto your clear silicone mat!
-      </p>
+      <p style="font-size:13px; color:#666; margin:4px 0 10px;">Upload a simple raw outline, shrink to nail-tip size, lock screen, and trace onto your clear silicone mat!</p>
       <input type="file" id="imgUpload" accept="image/*" onchange="loadTraceImg(event)" style="font-size:13px; width:100%;">
       <div class="trace-pad">
+        <span id="placeholderText" style="color:#aaa; font-size:14px;">Your outline will appear here</span>
+        <img id="traceImg" style="display:none;" alt="Tracing outline">
+      </div>
+      <div class="controls">
+        <label>Resize Outline: <input type="range" id="zoomSlider" min="30" max="200" value="100" oninput="resizeTrace()"></label>
+        <button class="lock-btn" id="lockBtn" onclick="toggleLock()">🔓 Lock Controls for Tracing</button>
+      </div>
+    </div>
+
+    <div id="shopView">
+      <div class="perk-box">
+        <strong style="font-size:14px; color:#c2255c;">🎁 Launch Day Bonus Spin</strong>
+        <p style="font-size:12px; color:#555; margin:4px 0;">Screenshot your code to use when our Etsy shop opens!</p>
+        <button class="perk-btn" onclick="spinPerk()">✨ Reveal Launch Code</button>
+        <div class="perk-result" id="perkResult"></div>
+      </div>
+      <div id="dropsList"></div>
+      <a class="shop-banner" id="mainShopBtn" href="https://tiktok.com" target="_blank">🎬 Follow on TikTok for Etsy Launch →</a>
+      <p style="font-size:11px; color:#777; margin-top:8px;">100% hand-painted soft gel press-ons • Prep kit &amp; sizing guide included</p>
+    </div>
+  </div>
+
+  <script>
+    const SHOP_LINK = "https://tiktok.com";
+    let options = [
+      { label: "3D Bows & Pearls", motifQuery: "ribbon bow line drawing silhouette", color: "#ffdeeb", price: "$38 (Mid-Tier)" },      { label: "Vintage Cartoon", motifQuery: "1930s public domain cartoon character line art", color: "#d0ebff", price: "$55+ (Advanced)" },
+      { label: "Aura + Chrome", motifQuery: "y2k sparkle star vector outline", color: "#f3d9fa", price: "$38 (Mid-Tier)" },
+      { label: "Botanical Florals", motifQuery: "minimalist flower botanical line drawing", color: "#fff3bf", price: "$25 (Simple)" },
+      { label: "3D Sculpted Fruit", motifQuery: "strawberry cherry fruit outline drawing", color: "#d3f9d8", price: "$55+ (Advanced)" },
+      { label: "Coquette Lace", motifQuery: "vintage lace heart border line art", color: "#ffe8cc", price: "$38 (Mid-Tier)" }
+    ];
+    const shopDrops = [
+      { title: "Coquette 3D Bow & Pearl Set", details: "Short Almond • Hand-sculpted 3D soft gel", price: "$38", status: "Dropping Soon on Etsy" },
+      { title: "Strawberry Milk 3D Fruit Set", details: "Medium Coffin • Original hand-painted gel", price: "$55", status: "Launch Collection" },
+      { title: "Y2K Chrome Star French Tips", details: "Short Square • Reusable soft gel tips", price: "$25", status: "Launch Collection" }
+    ];
+    const buyerPerks = [
+      "🎉 Code SPIN10 — Save for 10% OFF on launch day!",
+      "✨ Code EXTRACHARM — Free 3D charm accent on your first order!",
+      "💅 Code VIPDROP — 15% OFF Tier 3 (3D/Cartoon) sets!"
+    ];
+    const shapes = ["Short Almond", "Medium Coffin", "Long Stiletto", "Short Square", "Medium Almond"];
+    const twists = ["Chrome Powder", "3D Clear Gel Drops", "Blooming Gel", "Matte + Glossy Mix", "Micro Pearl Border"];
+    const palette = ["#ffdeeb", "#d0ebff", "#f3d9fa", "#fff3bf", "#d3f9d8", "#ffe8cc"];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    let currentRotation = 0, isSpinning = false, dropCount = 1, isLocked = false, lastWinnerText = "";
+
+    document.getElementById("mainShopBtn").href = SHOP_LINK;
+
+    function enableNotifications() {
+      if (!("Notification" in window)) { alert("Use the green on-screen winner banner!"); return; }
+      Notification.requestPermission().then(p => {
+        const btn = document.getElementById("notifyBtn");
+        if (p === "granted") {
+          btn.classList.add("enabled");
+          btn.innerText = "🔔 Winner Alerts Active";
+          new Notification("Nail Studio Alerts Ready! 💅", { body: "You will get an alert whenever a winner lands." });
+        } else { btn.innerText = "🔕 Alerts Blocked"; }
+      });
+    }
+
+    function sendWinnerNotification(winner, shape, twist) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🎉 Wheel Winner: " + winner, { body: `Next set: ${shape} with ${twist}!` });
+      }
+    }
+
+    function copyWinner() {
+      if (!lastWinnerText) return;
+      navigator.clipboard.writeText(lastWinnerText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.innerText = "✅ Copied to Clipboard!";
+        setTimeout(() => { btn.innerText = "📋 Copy Winner Shoutout"; }, 2000);
+      });
+    }
+
+    function switchTab(tab) {
+      document.getElementById("spinView").style.display = tab === "spin" ? "block" : "none";
+      document.getElementById("lightboxView").style.display = tab === "trace" ? "block" : "none";
+      document.getElementById("shopView").style.display = tab === "shop" ? "block" : "none";
+      document.getElementById("tabSpin").classList.toggle("active", tab === "spin");
+      document.getElementById("tabTrace").classList.toggle("active", tab === "trace");
+      document.getElementById("tabShop").classList.toggle("active", tab === "shop");
+    }
+
+    function renderShopDrops() {
+      document.getElementById("dropsList").innerHTML = shopDrops.map(item => `
+        <div class="drop-card">
+          <div class="drop-info"><h3>${item.title} (${item.price})</h3><p>${item.details}</p><span class="drop-tag">${item.status}</span></div>
+          <a class="etsy-link" href="${SHOP_LINK}" target="_blank">Follow Drop</a>
+        </div>`).join("");
+    }
+
+    function spinPerk() {
+      document.getElementById("perkResult").innerText = buyerPerks[Math.floor(Math.random() * buyerPerks.length)];
+      launchConfetti();
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTick() {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+    }
+
+    function drawWheel() {
+      const arc = (2 * Math.PI) / options.length;
+      ctx.clearRect(0, 0, 400, 400);
+      options.forEach((opt, i) => {
+        const angle = i * arc;
+        ctx.beginPath(); ctx.fillStyle = opt.color; ctx.moveTo(200, 200);
+        ctx.arc(200, 200, 200, angle, angle + arc); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.translate(200, 200); ctx.rotate(angle + arc / 2);
+        ctx.fillStyle = "#333"; ctx.font = "bold 15px sans-serif";
+        ctx.fillText(opt.label.length > 18 ? opt.label.slice(0, 17) + "…" : opt.label, 55, 5);
+        ctx.restore();
+      });
+    }
+
+    function addOption() {
+      const input = document.getElementById("newSlice"), val = input.value.trim();
+      if (!val) return;
+      options.push({ label: val, motifQuery: val + " simple outline line drawing", color: palette[options.length % palette.length], price: "$38–$55 (Custom)" });
+      input.value = ""; drawWheel();
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      isSpinning = true;
+      document.getElementById("ticket").style.display = "none";
+      document.getElementById("winnerBanner").style.display = "none";
+      let tickDelay = 40, elapsed = 0;
+      function scheduleTick() {
+        if (elapsed < 3900) { playTick(); elapsed += tickDelay; tickDelay = Math.min(350, tickDelay * 1.07); setTimeout(scheduleTick, tickDelay); }
+      }
+      scheduleTick();
+      currentRotation += Math.floor(Math.random() * 360) + 2160;
+      canvas.style.transform = `rotate(${currentRotation}deg)`;
+      setTimeout(() => {
+        const degrees = currentRotation % 360, sliceDeg = 360 / options.length;
+        const chosen = options[Math.floor(((360 - degrees + 270) % 360) / sliceDeg)];
+        const chosenShape = shapes[Math.floor(Math.random() * shapes.length)];
+        const chosenTwist = twists[Math.floor(Math.random() * twists.length)];
+        document.getElementById("ticketNum").innerText = "#" + String(dropCount++).padStart(3, "0");
+        document.getElementById("resTheme").innerText = chosen.label;
+        document.getElementById("resShape").innerText = chosenShape;
+        document.getElementById("resTwist").innerText = chosenTwist;
+        document.getElementById("resPrice").innerText = chosen.price;
+        lastWinnerText = `🎉 Wheel Winner: ${chosen.label} (${chosenShape} + ${chosenTwist})! Making this set next 💅✨`;
+        const banner = document.getElementById("winnerBanner");
+        banner.innerText = `🎉 Winner: ${chosen.label}!`; banner.style.display = "block";
+        sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
+        document.getElementById("traceLink").href = `https://google.com{encodeURIComponent(chosen.motifQuery)}`;
+        document.getElementById("videoLink").href = `https://youtube.com{encodeURIComponent("how to do " + chosenTwist + " nail art technique")}`;
+        document.getElementById("ticket").style.display = "block";
+        launchConfetti(); isSpinning = false;
+      }, 4200);
+    }
+
+    function loadTraceImg(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("traceImg");
+      img.src = URL.createObjectURL(file); img.style.display = "block";
+      document.getElementById("placeholderText").style.display = "none";
+    }
+
+    function resizeTrace() {
+      if (isLocked) return;
+      document.getElementById("traceImg").style.transform = `scale(${document.getElementById("zoomSlider").value / 100})`;
+    }
+
+    function toggleLock() {
+      isLocked = !isLocked;
+      const btn = document.getElementById("lockBtn");
+      document.getElementById("zoomSlider").disabled = isLocked;
+      btn.classList.toggle("locked", isLocked);
+      btn.innerText = isLocked ? "🔒 Screen Locked (Tap to Unlock)" : "🔓 Lock Controls for Tracing";
+    }
+
+    function launchConfetti() {
+      const c = document.getElementById("confetti"), cCtx = c.getContext("2d");
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * c.width, y: -20 - Math.random() * 100, r: 5 + Math.random() * 6,
+        color: palette[Math.floor(Math.random() * palette.length)], vy: 3 + Math.random() * 4, vx: -2 + Math.random() * 4
+      }));
+      let frames = 0;
+      function animate() {
+        cCtx.clearRect(0, 0, c.width, c.height);
+        pieces.forEach(p => { p.x += p.vx; p.y += p.vy; cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.r, p.r); });
+        if (++frames < 95) requestAnimationFrame(animate); else cCtx.clearRect(0, 0, c.width, c.height);
+      }
+      animate();
+    }
+
+    drawWheel();
+    renderShopDrops();
+  </script>
+</body>
+</html>
+
