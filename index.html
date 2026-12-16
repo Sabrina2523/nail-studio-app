@@ -255,13 +255,16 @@
         sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
 
         const traceUrl = new URL("https://google.com");
+        traceUrl.pathname = "/search";
         traceUrl.searchParams.set("tbm", "isch");
         traceUrl.searchParams.set("q", chosen.motifQuery);
         document.getElementById("traceLink").href = traceUrl.toString();
 
         const videoUrl = new URL("https://youtube.com");
+        videoUrl.pathname = "/results";
         videoUrl.searchParams.set("search_query", "how to do " + chosenTwist + " nail art technique");
         document.getElementById("videoLink").href = videoUrl.toString();
+
 
         document.getElementById("ticket").style.display = "block";
         launchConfetti(); isSpinning = false;
@@ -299,7 +302,7 @@
       let frames = 0;
       function animate() {
         cCtx.clearRect(0, 0, c.width, c.height);
-        pieces.forEach(p => { p.x += p.vx; p.y += p.vy; cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.r, p.r); });
+               pieces.forEach(p => { p.x += p.vx; p.y += p.vy; cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.r, p.r); });
         if (++frames < 95) requestAnimationFrame(animate); else cCtx.clearRect(0, 0, c.width, c.height);
       }
       animate();
