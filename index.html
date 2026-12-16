@@ -115,153 +115,8 @@
       <p style="font-size:11px; color:#777; margin-top:8px;">100% hand-painted soft gel press-ons • Prep kit &amp; sizing guide included</p>
     </div>
   </div>
-  <script>
-    const SHOP_LINK = "https://tiktok.com";
-    function removeShopDrop(index) {
-      shopDrops.splice(index, 1);
-      saveData();
-    }
-
-    function resetDefaults() {
-      if (!confirm("Reset wheel and shop drops back to original?")) return;
-      localStorage.removeItem("nailWheelOptions");
-      localStorage.removeItem("nailShopDrops");
-      options = JSON.parse(JSON.stringify(defaultOptions));
-      shopDrops = JSON.parse(JSON.stringify(defaultDrops));
-      saveData();
-    }
 
 
-    function renderShopDrops() {
-      document.getElementById("dropsList").innerHTML = shopDrops.map(item =>
-        '<div class="drop-card">' +
-          '<div class="drop-info"><h3>' + item.title + ' (' + item.price + ')</h3><p>' + item.details + '</p><span class="drop-tag">' + item.status + '</span></div>' +
-          '<a class="etsy-link" href="' + SHOP_LINK + '" target="_blank" rel="noopener">Follow Drop</a>' +
-        '</div>'
-      ).join("");
-    }
-
-    function spinPerk() {
-      document.getElementById("perkResult").innerText = buyerPerks[Math.floor(Math.random() * buyerPerks.length)];
-      launchConfetti();
-    }
-
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playTick() {
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = "triangle"; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.04);
-    }
-
-    function drawWheel() {
-      const arc = (2 * Math.PI) / options.length;
-      ctx.clearRect(0, 0, 400, 400);
-      options.forEach((opt, i) => {
-        const angle = i * arc;
-        ctx.beginPath(); ctx.fillStyle = opt.color; ctx.moveTo(200, 200);
-        ctx.arc(200, 200, 200, angle, angle + arc); ctx.fill();
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.save(); ctx.translate(200, 200); ctx.rotate(angle + arc / 2);
-        ctx.fillStyle = "#333"; ctx.font = "bold 15px sans-serif";
-        ctx.fillText(opt.label.length > 18 ? opt.label.slice(0, 17) + "…" : opt.label, 55, 5);
-        ctx.restore();
-      });
-    }
-
-    function addOption() {
-      const input = document.getElementById("newSlice"), val = input.value.trim();
-      if (!val) return;
-      options.push({ label: val, motifQuery: val + " simple outline line drawing", color: palette[options.length % palette.length], price: "$38–$55 (Custom)" });
-      input.value = ""; drawWheel();
-    }
-
-    function spinWheel() {
-      if (isSpinning) return;
-      isSpinning = true;
-      document.getElementById("ticket").style.display = "none";
-      document.getElementById("winnerBanner").style.display = "none";
-      let tickDelay = 40, elapsed = 0;
-      function scheduleTick() {
-        if (elapsed < 3900) { playTick(); elapsed += tickDelay; tickDelay = Math.min(350, tickDelay * 1.07); setTimeout(scheduleTick, tickDelay); }
-      }
-      scheduleTick();
-      currentRotation += Math.floor(Math.random() * 360) + 2160;
-      canvas.style.transform = "rotate(" + currentRotation + "deg)";
-      setTimeout(() => {
-        const degrees = currentRotation % 360, sliceDeg = 360 / options.length;
-        const chosen = options[Math.floor(((360 - degrees + 270) % 360) / sliceDeg)];
-        const chosenShape = shapes[Math.floor(Math.random() * shapes.length)];
-        const chosenTwist = twists[Math.floor(Math.random() * twists.length)];
-        document.getElementById("ticketNum").innerText = "#" + String(dropCount++).padStart(3, "0");
-        document.getElementById("resTheme").innerText = chosen.label;
-        document.getElementById("resShape").innerText = chosenShape;
-        document.getElementById("resTwist").innerText = chosenTwist;
-        document.getElementById("resPrice").innerText = chosen.price;
-        lastWinnerText = "🎉 Wheel Winner: " + chosen.label + " (" + chosenShape + " + " + chosenTwist + ")! Making this set next 💅✨";
-        const banner = document.getElementById("winnerBanner");
-        banner.innerText = "🎉 Winner: " + chosen.label + "!"; banner.style.display = "block";
-        sendWinnerNotification(chosen.label, chosenShape, chosenTwist);
-
-        const traceUrl = new URL("https://google.com");
-        traceUrl.pathname = "/search";
-        traceUrl.searchParams.set("tbm", "isch");
-        traceUrl.searchParams.set("q", chosen.motifQuery);
-        document.getElementById("traceLink").href = traceUrl.toString();
-
-        const videoUrl = new URL("https://youtube.com");
-        videoUrl.pathname = "/results";
-        videoUrl.searchParams.set("search_query", "how to do " + chosenTwist + " nail art technique");
-        document.getElementById("videoLink").href = videoUrl.toString();
-
-
-        document.getElementById("ticket").style.display = "block";
-        launchConfetti(); isSpinning = false;
-      }, 4200);
-    }
-
-    function loadTraceImg(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const img = document.getElementById("traceImg");
-      img.src = URL.createObjectURL(file); img.style.display = "block";
-      document.getElementById("placeholderText").style.display = "none";
-    }
-
-    function resizeTrace() {
-      if (isLocked) return;
-      document.getElementById("traceImg").style.transform = "scale(" + (document.getElementById("zoomSlider").value / 100) + ")";
-    }
-
-    function toggleLock() {
-      isLocked = !isLocked;
-      const btn = document.getElementById("lockBtn");
-      document.getElementById("zoomSlider").disabled = isLocked;
-      btn.classList.toggle("locked", isLocked);
-      btn.innerText = isLocked ? "🔒 Screen Locked (Tap to Unlock)" : "🔓 Lock Controls for Tracing";
-    }
-
-    function launchConfetti() {
-      const c = document.getElementById("confetti"), cCtx = c.getContext("2d");
-      c.width = window.innerWidth; c.height = window.innerHeight;
-      const pieces = Array.from({ length: 65 }, () => ({
-        x: Math.random() * c.width, y: -20 - Math.random() * 100, r: 5 + Math.random() * 6,
-        color: palette[Math.floor(Math.random() * palette.length)], vy: 3 + Math.random() * 4, vx: -2 + Math.random() * 4
-      }));
-      let frames = 0;
-      function animate() {
-        cCtx.clearRect(0, 0, c.width, c.height);
-               pieces.forEach(p => { p.x += p.vx; p.y += p.vy; cCtx.fillStyle = p.color; cCtx.fillRect(p.x, p.y, p.r, p.r); });
-        if (++frames < 95) requestAnimationFrame(animate); else cCtx.clearRect(0, 0, c.width, c.height);
-      }
-      animate();
-    }
-
-    drawWheel();
-    renderShopDrops();
   <script>
     const SHOP_LINK = "https://tiktok.com";
     const defaultOptions = [
@@ -341,9 +196,7 @@
       document.getElementById("tabEdit").classList.toggle("active", tab === "edit");
       if (tab === "edit") renderEditors();
     }
-
-
-        function renderShopDrops() {
+    function renderShopDrops() {
       document.getElementById("dropsList").innerHTML = shopDrops.map(item =>
         '<div class="drop-card">' +
           '<div class="drop-info"><h3>' + item.title + ' (' + item.price + ')</h3><p>' + item.details + '</p><span class="drop-tag">' + item.status + '</span></div>' +
